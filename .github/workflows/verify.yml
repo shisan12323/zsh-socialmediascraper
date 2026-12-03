@@ -1,0 +1,22 @@
+name: Verify native ZSH plugin
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - name: Prepare standard public runner ZSH
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends zsh
+      - name: Native public Git clone and bounded setup
+        env:
+          SMS_ZSH_TEST_DIR: ${{ runner.temp }}/socialmediascraper-zsh-native
+        run: python3 tests/verify.py online
+      - name: Native ZLE completion and MCP in a new Linux network namespace
+        run: |
+          sudo unshare --net -- sudo -u runner env PATH="$PATH" SMS_ZSH_TEST_DIR="$RUNNER_TEMP/socialmediascraper-zsh-native" python3 "$GITHUB_WORKSPACE/tests/verify.py" offline

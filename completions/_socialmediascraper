@@ -1,0 +1,16 @@
+#compdef socialmediascraper
+# MIT. Native ZSH completion; operations only from an already verified cache.
+local state
+_arguments -C \
+  '1:command:(setup search inspect preview)' \
+  '--query[Offline catalog search text]:query:' \
+  '--limit[Maximum search results]:limit:(1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20)' \
+  '--operation[Exact dated catalog operation ID]:operation:->operations' \
+  '--parameters-file[UTF-8 JSON object file]:JSON file:_files -g "*.json"' \
+  '--help[Describe offline planner and requirements]' \
+  '*:argument:'
+if [[ $state == operations ]]; then
+  local -a ids
+  ids=("${(@f)$(command node "${_socialmediascraper_zsh_dir}/lib/completions.cjs" 2>/dev/null)}")
+  (( ${#ids} )) && compadd -- "${ids[@]}"
+fi
