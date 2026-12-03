@@ -8,6 +8,7 @@ ZSH, Node >=20, Git and tar on Linux x64. Other platforms/architectures and plug
 
 ```zsh
 git clone https://github.com/shisan12323/zsh-socialmediascraper
+git -C zsh-socialmediascraper checkout 149af6edabfd3dbb2eeff806d4802a8e85abf49c
 source ./zsh-socialmediascraper/socialmediascraper.plugin.zsh
 socialmediascraper --help
 ```
@@ -25,7 +26,7 @@ socialmediascraper preview --operation tiktok_profile --parameters-file paramete
 
 `example` is synthetic input, not real user data. JSON stdout contains the actual client's plan with `request_sent: false`, URL/body/dated estimate. Errors go to stderr and return nonzero. Query length is 1–200 characters, limit 1–20. Input must be a regular UTF-8 JSON object file <=64 KiB; arrays, invalid UTF-8, symlinks, FIFOs and repeated/unknown flags are rejected before setup. Shell redirection is explicit; no hidden output-file overwrite occurs.
 
-If completion is already initialized it is registered on load. Otherwise source the plugin before your normal `autoload -Uz compinit; compinit`. It supplies command/flag/JSON-file completion; operation IDs come only from an existing verified local cache. Completion never calls setup or the API and is empty for operation IDs before setup or on an integrity error. Terminal Tab behavior remains unverified until recorded by a real native test.
+If completion is already initialized it is registered on load. Otherwise source the plugin before your normal `autoload -Uz compinit; compinit`. It supplies command/flag/JSON-file completion; operation IDs come only from an existing verified local cache. Completion never calls setup or the API and is empty for operation IDs before setup or on an integrity error. A real native PTY/ZLE test verified Tab expansion of `instagram_search_profil` into the full operation ID in a clean completion environment. Plugin-manager loading itself remains untested.
 
 ## Cache, costs and limits
 
@@ -39,4 +40,8 @@ Cache: `$SOCIALMEDIASCRAPER_ZSH_CACHE` if set to an empty dedicated user-owned p
 
 `socialmediascraper_unload` removes this plugin's function/completion registration/fpath entry in the current shell; it retains unrelated functions/configuration and the separate client cache. Removing the cloned repository does not erase that cache. Only remove your own dedicated cache if no longer used.
 
-Native public Git clone/load/completion/run/unload verification is pending. Older Fish/GitHub CLI tests demonstrate the reused bounded setup/parser/stdio transport, not ZSH compatibility. No provider/model/paid request, other OS, GUI or account-level billing test is claimed. MIT provenance is retained in source and LICENSE.
+**Actual verification passed:** [run 47124335519](https://github.com/shisan12323/zsh-socialmediascraper/actions/runs/47124335519), source `149af6edabfd3dbb2eeff806d4802a8e85abf49c`, Ubuntu24.04 Linux x64, ZSH5.9 and Node22.23.5. All **25 integration checkpoints** and the **separate original18 MCP assertions** passed, not43 additional unique integration tests. Actual public Git clone/byte comparison, source/help without setup, repeated-source/foreign-function retention, eight invalid-input cases, fixed public bundle setup and unknown-cache refusal passed. In a real empty Linux network namespace, actual stdio search/inspect/Unicode-spaces File preview, 197 verified-cache completion candidates, native compinit registration, real interactive PTY/ZLE Tab expansion, tamper refusal, original18 and native unload/cache retention all passed. Tracked source bytes remained unchanged. First setup uses public downloads; it is not claimed network-isolated.
+
+The [first run](https://github.com/shisan12323/zsh-socialmediascraper/actions/runs/47122230022) failed during default-runner completion initialization. The next run retained its diagnosis: normal `compaudit` flagged `/usr/share/zsh/vendor-completions` and `/usr/share/zsh`; noninteractive `compinit` aborted. The harness isolated trusted distro function paths (`/usr/share/zsh/functions`) and the plugin's own completion directory, without `compinit -u`/`-i`, changing global permissions or disabling security checks. The plugin/runtime were unchanged; only the harness changed. If your normal completion setup reports insecure directories, resolve your own trusted completion configuration rather than assuming the plugin bypasses those checks. The tested completion scope is the clean native environment, not all existing profiles/managers.
+
+No provider/model/paid request, other OS, GUI or account-level billing test is claimed. This is a usable Git-distributed plugin, not curated-list inclusion or an endorsement. MIT provenance is retained in source and LICENSE.
