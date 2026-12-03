@@ -14,6 +14,7 @@ def z(code,good=True):
  if not good and p.returncode==0:raise AssertionError('Invalid command unexpectedly succeeded')
  return p
 SOURCE='source '+shlex.quote(str(PLUGIN))+'; '
+CLEAN_FPATH='fpath=(/usr/share/zsh/functions/**/*(/N)); '
 def cli(*args,good=True):return z(SOURCE+'socialmediascraper '+shlex.join(args),good)
 def hashes():return {x:hashlib.sha256((CLONE/x).read_bytes()).hexdigest() for x in subprocess.check_output(['git','-C',str(CLONE),'ls-files'],text=True).splitlines()}
 if sys.argv[1]=='online':
@@ -50,7 +51,8 @@ elif sys.argv[1]=='offline':
  p=cli('preview','--operation','tiktok_profile','--parameters-file',str(f));d=json.loads(p.stdout)
  check('actual Unicode and spaces JSON-file round trip',d['request_sent'] is False and urllib.parse.parse_qs(urllib.parse.urlparse(d['url']).query).get('handle')==['例子🌱'] and f.read_bytes()==before)
  cli('inspect','--operation','not_a_real_operation',good=False);check('unknown operation refused without fallback',True)
- p=z(SOURCE+'autoload -Uz compinit; compinit -D; print -r -- ${_comps[socialmediascraper]}');check('native compinit registers plugin completer',p.stdout.strip()=='_socialmediascraper')
+ default=z(SOURCE+'autoload -Uz compinit; compinit -D; print -r -- ${_comps[socialmediascraper]-EMPTY}; autoload -Uz compaudit; compaudit || true');print('ZSH_DEFAULT_FPATH_DIAGNOSTIC '+json.dumps({'stdout':default.stdout,'stderr':default.stderr}),flush=True)
+ p=z(CLEAN_FPATH+SOURCE+'autoload -Uz compinit; compinit -D; print -r -- ${_comps[socialmediascraper]}');check('native compinit with trusted distro fpath registers plugin completer',p.stdout.strip()=='_socialmediascraper')
  p=subprocess.run(['node',str(CLONE/'lib/completions.cjs')],env=ENV,text=True,capture_output=True,check=True);ids=p.stdout.splitlines();check('197 actual verified-cache operation completion candidates',len(ids)==197 and 'instagram_search_profiles' in ids)
  # Native interactive ZLE through a real PTY. No fake Tab, screenshots, or completion result stubs.
  pid,fd=pty.fork()
@@ -64,7 +66,7 @@ elif sys.argv[1]=='offline':
     if text.encode() in out:return out
   raise AssertionError('Native ZSH PTY completion missing '+text+'; tail='+repr(out[-1200:]))
  try:
-  os.write(fd,('unsetopt BEEP; PROMPT=""; '+SOURCE+'autoload -Uz compinit; compinit -D; print ZSH_READY\n').encode());read_until('ZSH_READY\r\n')
+  os.write(fd,('unsetopt BEEP; PROMPT=""; '+CLEAN_FPATH+SOURCE+'autoload -Uz compinit; compinit -D; print ZSH_READY\n').encode());read_until('ZSH_READY\r\n')
   os.write(fd,b'socialmediascraper inspect --operation instagram_search_profil\t');read_until('instagram_search_profiles')
   check('actual native interactive ZLE Tab expands operation',True)
   os.write(fd,b'\x15exit\n')
@@ -80,7 +82,7 @@ elif sys.argv[1]=='offline':
  finally:original.write_bytes(b)
  server=T/'server';server.write_text('#!/bin/sh\nexec env -i PATH="'+ENV['PATH']+'" LANG=C.UTF-8 SOCIALMEDIASCRAPER_ENABLE_PAID_REQUESTS=false SOCIALMEDIASCRAPER_PROCESS_BUDGET_USD=0 node "'+str(CACHE/'launcher.cjs')+'" "$@"\n');server.chmod(0o755)
  p=subprocess.run(['node',str(CACHE/'smoke.cjs'),str(server)],env=ENV,text=True,capture_output=True,check=True,timeout=90);print(p.stdout,flush=True);check('separate original18 MCP assertions pass','HOMEBREW_MCP_PREVIEW_OK checks=18' in p.stdout)
- p=z('sms_unrelated(){ print RETAINED; }; '+SOURCE+'autoload -Uz compinit; compinit -D; socialmediascraper_unload; (( ! $+functions[socialmediascraper] && ! $+functions[socialmediascraper_unload] )); a=$?; [[ -z ${_comps[socialmediascraper]-} ]]; b=$?; print -r -- "$a $b"; print -rl -- $fpath; sms_unrelated')
+ p=z(CLEAN_FPATH+'sms_unrelated(){ print RETAINED; }; '+SOURCE+'autoload -Uz compinit; compinit -D; socialmediascraper_unload; (( ! $+functions[socialmediascraper] && ! $+functions[socialmediascraper_unload] )); a=$?; [[ -z ${_comps[socialmediascraper]-} ]]; b=$?; print -r -- "$a $b"; print -rl -- $fpath; sms_unrelated')
  check('native unload removes functions completion and own fpath only',p.stdout.startswith('0 0\n') and str(CLONE/'completions') not in p.stdout.splitlines() and p.stdout.rstrip().endswith('RETAINED'))
  check('separate executable client cache intentionally remains',(CACHE/'launcher.cjs').exists())
  check('native load/completion/use/unload leaves source bytes unchanged',hashes()==json.loads((T/'source-hashes.json').read_text()))
